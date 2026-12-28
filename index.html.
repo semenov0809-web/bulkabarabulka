@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Танковая игрулька-барабулька</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:white;font-family:Arial;text-align:center}
+header{background:#20344c;padding:15px}
+h1{color:#65f0a0}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:10px}
+button{background:#65d99a;color:#10251c;border:0;border-radius:9px;padding:12px;font-weight:bold}
+section{display:none;padding:15px}
+section.active{display:block}
+.card{background:#20344c;padding:15px;margin:12px auto;border-radius:12px;max-width:600px}
+canvas{width:100%;max-width:500px;background:#263d38;border:2px solid #65d99a}
+input{padding:12px;border-radius:8px;max-width:90%}
+</style>
+</head>
+<body>
+<header>
+<h1>🚀 ТАНКОВАЯ ИГРУЛЬКА-БАРАБУЛЬКА</h1>
+<p>Играй и учись!</p>
+</header>
+<nav>
+<button onclick="show('game')">🎮 Игра</button>
+<button onclick="show('trig')">📐 Тригонометрия</button>
+<button onclick="show('physics')">⚡ Физика</button>
+<button onclick="show('elements')">⚛️ Элементы</button>
+<button onclick="show('verbs')">🇬🇧 Глаголы</button>
+<button onclick="show('calc')">🧮 Калькулятор</button>
+<button onclick="show('reference')">📚 Справочник</button>
+</nav>
+
+<section id="game" class="active">
+<h2>🎮 Танковая битва</h2>
+<div class="card">Очки: <span id="score">0</span>
+<button onclick="resetGame()">Заново</button></div>
+<canvas id="arena" width="500" height="320"></canvas>
+<p>
+<button onclick="move(0,-1)">⬆️</button><br>
+<button onclick="move(-1,0)">⬅️</button>
+<button onclick="shoot()">🔥 Огонь</button>
+<button onclick="move(1,0)">➡️</button><br>
+<button onclick="move(0,1)">⬇️</button>
+</p>
+</section>
+
+<section id="trig">
+<h2>📐 Тригонометрическая окружность</h2>
+<div class="card">
+<input id="angle" type="number" value="45" oninput="drawTrig()">
+<p id="trigresult"></p>
+<canvas id="circle" width="300" height="300"></canvas>
+</div>
+</section>
+
+<section id="physics">
+<h2>⚡ Формулы физики</h2>
+<div class="card">
+<p>Скорость: v = s / t</p>
+<p>Путь: s = v × t</p>
+<p>Ускорение: a = (v − v₀) / t</p>
+<p>Сила: F = m × a</p>
+<p>Вес: P = m × g</p>
+<p>Импульс: p = m × v</p>
+<p>Закон Ома: I = U / R</p>
+<p>Мощность: P = U × I</p>
+<p>Кинетическая энергия: E = mv² / 2</p>
+<p>Потенциальная энергия: E = mgh</p>
+</div>
+</section>
+
+<section id="elements">
+<h2>⚛️ Таблица Менделеева</h2>
+<input id="elementSearch" placeholder="Поиск элемента" oninput="renderElements()">
+<div id="elementList"></div>
+</section>
+
+<section id="verbs">
+<h2>🇬🇧 Неправильные глаголы</h2>
+<input id="verbSearch" placeholder="Поиск глагола" oninput="renderVerbs()">
+<div id="verbList"></div>
+</section>
+
+<section id="calc">
+<h2>🧮 Калькулятор</h2>
+<div class="card">
+<input id="calcInput" placeholder="Например: 25*4+10">
+<button onclick="calculate()">Посчитать</button>
+<p id="calcResult"></p>
+</div>
+</section>
+
+<section id="reference">
+<h2>📚 Справочник</h2>
+<div class="card">
+<h3>Число π — 100 знаков</h3>
+<p>3.1415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679</p>
+</div>
+<div class="card">
+<h3>Геометрия</h3>
+<p>Площадь квадрата: S = a²</p>
+<p>Площадь прямоугольника: S = ab</p>
+<p>Площадь треугольника: S = ah / 2</p>
+<p>Площадь круга: S = πr²</p>
+<p>Длина окружности: C = 2πr</p>
+<p>Теорема Пифагора: a² + b² = c²</p>
+</div>
+</section>
+
+<script>
+function show(id){
+document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+if(id==='trig')drawTrig();
+if(id==='elements')renderElements();
+if(id==='verbs')renderVerbs();
+}
+
+const canvas=document.getElementById('arena');
+const ctx=canvas.getContext('2d');
+let tank={x:250,y:260};
+let targets=[];
+let bullets=[];
+let score=0;
+
+function resetGame(){
+score=0;
+document.getElementById('score').textContent=score;
+tank={x:250,y:260};
+targets=[];
+bullets=[];
+for(let i=0;i<5;i++)targets.push({x:30+Math.random()*440,y:30+Math.random()*170});
+drawGame();
+}
+
+function move(dx,dy){
+tank.x=Math.max(15,Math.min(485,tank.x+dx*15));
+tank.y=Math.max(15,Math.min(305,tank.y+dy*15));
+drawGame();
+}
+
+function shoot(){
+bullets.push({x:tank.x,y:tank.y-15});
+drawGame();
+}
+
+function drawGame(){
+ctx.clearRect(0,0,500,320);
+targets.forEach(t=>{
+ctx.fillStyle='red';
+ctx.beginPath();
+ctx.arc(t.x,t.y,13,0,Math.PI*2);
+ctx.fill();
+});
+ctx.fillStyle='#65f0a0';
+ctx.fillRect(tank.x-14,tank.y-12,28,24);
+ctx.fillRect(tank.x-3,tank.y-25,6,18);
+bullets.forEach(b=>{
+ctx.fillStyle='yellow';
+ctx.fillRect(b.x-3,b.y-7,6,12);
+});
+}
+
+function update(){
+bullets.forEach(b=>b.y-=7);
+bullets=bullets.filter(b=>b.y>0);
+bullets.forEach((b,bi)=>{
+targets.forEach((t,ti)=>{
+if(Math.hypot(b.x-t.x,b.y-t.y)<18){
+targets.splice(ti,1);
+bullets.splice(bi,1);
+score+=10;
+document.getElementById('score').textContent=score;
+targets.push({x:30+Math.random()*440,y:30+Math.random()*170});
+}
+});
+});
+drawGame();
+}
+setInterval(update,40);
+document.addEventListener('keydown',e=>{
+if(e.key==='ArrowUp'||e.key==='w')move(0,-1);
+if(e.key==='ArrowDown'||e.key==='s')move(0,1);
+if(e.key==='ArrowLeft'||e.key==='a')move(-1,0);
+if(e.key==='ArrowRight'||e.key==='d')move(1,0);
+if(e.key===' ')shoot();
+});
+resetGame();
+
+function drawTrig(){
+let a=Number(document.getElementById('angle').value)*Math.PI/180;
+document.getElementById('trigresult').textContent=
+'sin = '+Math.sin(a).toFixed(4)+' | cos = '+Math.cos(a).toFixed(4)+' | tan = '+Math.tan(a).toFixed(4);
+let c=document.getElementById('circle'),g=c.getContext('2d');
+g.clearRect(0,0,300,300);
+g.strokeStyle='white';
+g.beginPath();g.arc(150,150,110,0,Math.PI*2);g.stroke();
+g.beginPath();g.moveTo(20,150);g.lineTo(280,150);g.moveTo(150,20);g.lineTo(150,280);g.stroke();
+g.strokeStyle='#65f0a0';g.beginPath();g.moveTo(150,150);g.lineTo(150+110*Math.cos(a),150-110*Math.sin(a));g.stroke();
+}
+drawTrig();
+
+const elements=[
+['H','Водород'],['He','Гелий'],['Li','Литий'],['Be','Бериллий'],['B','Бор'],['C','Углерод'],['N','Азот'],['O','Кислород'],['F','Фтор'],['Ne','Неон'],
+['Na','Натрий'],['Mg','Магний'],['Al','Алюминий'],['Si','Кремний'],['P','Фосфор'],['S','Сера'],['Cl','Хлор'],['Ar','Аргон'],['K','Калий'],['Ca','Кальций'],
+['Fe','Железо'],['Cu','Медь'],['Zn','Цинк'],['Ag','Серебро'],['Au','Золото'],['Hg','Ртуть'],['Pb','Свинец'],['U','Уран']
+];
+function renderElements(){
+let q=document.getElementById('elementSearch').value.toLowerCase();
+document.getElementById('elementList').innerHTML=elements.filter(e=>e.join(' ').toLowerCase().includes(q)).map(e=>'<div class="card">'+e[0]+' — '+e[1]+'</div>').join('');
+}
+
+const verbs=[
+['be','was/were','been','быть'],
+['become','became','become','становиться'],
+['begin','began','begun','начинать'],
+['break','broke','broken','ломать'],
+['bring','brought','brought','приносить'],
+['buy','bought','bought','покупать'],
+['come','came','come','приходить'],
+['do','did','done','делать'],
+['drink','drank','drunk','пить'],
+['drive','drove','driven','водить'],
+['eat','ate','eaten','есть'],
+['find','found','found','находить'],
+['get','got','got','получать'],
+['give','gave','given','давать'],
+['go','went','gone','идти'],
+['have','had','had','иметь'],
+['know','knew','known','знать'],
+['make','made','made','делать'],
+['read','read','read','читать'],
+['run','ran','run','бежать'],
+['see','saw','seen','видеть'],
+['speak','spoke','spoken','говорить'],
+['take','took','taken','брать'],
+['write','wrote','written','писать']
+];
+function renderVerbs(){
+let q=document.getElementById('verbSearch').value.toLowerCase();
+document.getElementById('verbList').innerHTML=verbs.filter(v=>v.join(' ').toLowerCase().includes(q)).map(v=>'<div class="card">'+v.join(' — ')+'</div>').join('');
+}
+
+function calculate(){
+let s=document.getElementById('calcInput').value;
+if(!/^[0-9+\-*/().%\s]+$/.test(s)){
+document.getElementById('calcResult').textContent='Ошибка';
+return;
+}
+try{
+let r=Function('"use strict";return ('+s+')')();
+document.getElementById('calcResult').textContent=Number.isFinite(r)?r:'Ошибка';
+}catch(e){
+document.getElementById('calcResult').textContent='Ошибка';
+}
+}
+</script>
+</body>
+</html>
